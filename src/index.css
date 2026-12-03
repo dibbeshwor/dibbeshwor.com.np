@@ -362,6 +362,8 @@
   .card.reveal.in { transition: border-color 200ms ease, box-shadow 400ms ease; }
   .card.lead { grid-column: span 6; }
   .card.half { grid-column: span 6; }
+  .card.wide { grid-column: span 12; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 28px; }
+  .card.wide h3 { font-size: 30px; }
   .card::before {
     content: ""; position: absolute; inset: 0; z-index: -1;
     background: radial-gradient(460px circle at var(--mx) var(--my), rgba(255,217,196,0.75), transparent 60%);
@@ -493,6 +495,19 @@
   .viz-atlas .lang { fill: rgba(36,38,47,0.22); animation: vlang 4.8s var(--ease-in-out) infinite; }
   .viz-atlas .dev { font-size: 22px; }
 
+  .viz-pq .node rect { fill: rgba(255,255,255,0.75); stroke: rgba(36,38,47,0.16); }
+  .viz-pq .node text { fill: var(--fg); font-size: 11px; }
+  .viz-pq .wire { fill: none; stroke: rgba(36,38,47,0.32); stroke-width: 1.2; stroke-dasharray: 3 5; animation: vflow 1.6s linear infinite; }
+  .viz-pq .lbl { fill: var(--fg-2); }
+  .viz-pq .share { opacity: 0; animation: vpqsend 5s var(--ease-in-out) infinite; }
+  .viz-pq .share circle { fill: var(--accent-2); }
+  .viz-pq .share .pqk { fill: var(--accent); }
+  .viz-pq .grade { opacity: 0; transform-box: fill-box; transform-origin: center; animation: vpqgrade 5s var(--ease-out) infinite; }
+  .viz-pq .grade rect { fill: var(--accent-3); }
+  .viz-pq .grade text { fill: #fff; font-family: var(--display); font-weight: 600; font-size: 22px; }
+
+  @keyframes vpqsend { 0%, 6% { opacity: 0; transform: translateX(0); } 12% { opacity: 1; } 52% { opacity: 1; transform: translateX(118px); } 60%, 100% { opacity: 0; transform: translateX(118px); } }
+  @keyframes vpqgrade { 0%, 56% { opacity: 0; transform: scale(0.6); } 64%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
   @keyframes vdraw { to { stroke-dashoffset: 0; } }
   @keyframes vpop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
   @keyframes vflow { to { stroke-dashoffset: -20; } }
@@ -586,6 +601,7 @@
   /* ---------- responsive ---------- */
   @media (max-width: 900px) {
     .card, .card.lead, .card.half { grid-column: span 6; }
+    .card.wide { display: flex; }
     .about, .xp-grid { grid-template-columns: 1fr; gap: 32px; }
     .orbit-wrap { order: -1; }
     .orbit-art { width: min(80%, 300px); }
@@ -644,6 +660,8 @@
     .viz-scout .sweep { opacity: 0; }
     .viz-scout .co .hit { fill: #c24a26; }
     .viz-scout .src { opacity: 1; transform: none; }
+    .viz-pq .share { opacity: 1; transform: translateX(59px); }
+    .viz-pq .grade { opacity: 1; transform: none; }
     .card:hover { transform: none; }
   }
 

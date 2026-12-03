@@ -47,6 +47,8 @@ function useCardLight(ref: React.RefObject<HTMLElement | null>) {
   }, [ref, fine, reduce])
 }
 
+const TILES = ['sky', 'peach', 'mint', 'butter', 'rose'] as const
+
 export function Work() {
   const grid = useRef<HTMLDivElement>(null)
   useCardLight(grid)
@@ -63,11 +65,13 @@ export function Work() {
 
         <div className="grid" ref={grid}>
           {work.map((w, i) => {
+            // pastel per card, counted over the regular cards so a featured card doesn't reshuffle them
+            const tile = w.size === 'wide' ? 'butter' : TILES[work.slice(0, i).filter((x) => x.size !== 'wide').length % TILES.length]
             const inner = (
               <>
                 <div className="viz-wrap"><Viz kind={w.viz} /></div>
                 <div className="body">
-                  <h3>{w.title}{w.href && <span className="arrow" aria-hidden="true">↗</span>}</h3>
+                  <h3>{w.title}{w.href && <span className="arrow" aria-hidden="true">{w.href.startsWith('/') ? '→' : '↗'}</span>}</h3>
                   <p>{w.line}</p>
                   <p className="meta">{w.meta}</p>
                 </div>
@@ -75,9 +79,10 @@ export function Work() {
               </>
             )
             const cls = `card reveal ${w.size}`
-            const style = { '--i': i } as React.CSSProperties
+            const style = { '--i': i, '--tile': `var(--${tile})` } as React.CSSProperties
+            const internal = w.href?.startsWith('/')
             return w.href ? (
-              <a key={w.title} className={cls} style={style} href={w.href} target="_blank" rel="noopener">{inner}</a>
+              <a key={w.title} className={cls} style={style} href={w.href} {...(internal ? {} : { target: '_blank', rel: 'noopener' })}>{inner}</a>
             ) : (
               <article key={w.title} className={cls} style={style}>{inner}</article>
             )

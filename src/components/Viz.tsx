@@ -5,7 +5,7 @@
  */
 import { useReducedMotion } from '../hooks/useReducedMotion'
 
-export type VizKind = 'astro' | 'shop' | 'cutaway' | 'scout' | 'tts' | 'election' | 'article' | 'atlas'
+export type VizKind = 'astro' | 'shop' | 'cutaway' | 'scout' | 'tts' | 'election' | 'article' | 'atlas' | 'pq'
 
 export function Viz({ kind }: { kind: VizKind }) {
   switch (kind) {
@@ -17,6 +17,7 @@ export function Viz({ kind }: { kind: VizKind }) {
     case 'election': return <ElectionViz />
     case 'article': return <ArticleViz />
     case 'atlas': return <AtlasViz />
+    case 'pq': return <PqViz />
   }
 }
 
@@ -224,6 +225,31 @@ function AtlasViz() {
       })}
       <text className="dev c" x="160" y="84">आवाज</text>
       <text className="tag c" x="160" y="104">40 languages</text>
+    </svg>
+  )
+}
+
+/* a TLS handshake: two key shares (classical + post-quantum) cross the wire, the grade comes back */
+function PqViz() {
+  return (
+    <svg className="viz viz-pq" viewBox="0 0 320 180" aria-hidden="true">
+      <g className="node">
+        <rect x="22" y="50" width="64" height="56" rx="8" />
+        <text className="c" x="54" y="82">you</text>
+        <rect x="234" y="50" width="64" height="56" rx="8" />
+        <text className="c" x="266" y="82">server</text>
+      </g>
+      <path className="wire" d="M86 78 H234" />
+      <text className="c lbl" x="160" y="66">X25519 + ML-KEM-768</text>
+      <g className="share">
+        <circle cx="98" cy="78" r="5" />
+        <rect className="pqk" x="106" y="73" width="10" height="10" rx="2" />
+      </g>
+      <g className="grade">
+        <rect x="142" y="104" width="36" height="36" rx="9" />
+        <text className="c" x="160" y="128">A</text>
+      </g>
+      <text className="tag" x="22" y="170">harvest now, decrypt later? not here.</text>
     </svg>
   )
 }

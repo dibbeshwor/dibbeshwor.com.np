@@ -86,11 +86,19 @@ export interface WorkItem {
   line: string
   meta: string
   href?: string
-  viz: 'astro' | 'shop' | 'cutaway' | 'scout' | 'tts' | 'election' | 'article' | 'atlas'
-  size: 'lead' | 'third' | 'half'
+  viz: 'astro' | 'shop' | 'cutaway' | 'scout' | 'tts' | 'election' | 'article' | 'atlas' | 'pq'
+  size: 'lead' | 'third' | 'half' | 'wide'
 }
 
 export const work: WorkItem[] = [
+  {
+    title: 'pqready',
+    line: 'Is your site quantum-safe? A free check for post-quantum encryption, an open-source scanner for the classical crypto in a codebase, and the fix for each stack. Built for small SaaS teams the week ONCD, NSA and CISA asked industry to upgrade.',
+    meta: 'dibbeshwor.com.np/pqready · new',
+    href: '/pqready',
+    viz: 'pq',
+    size: 'wide',
+  },
   {
     title: 'AstroMates',
     line: 'Friends answer one question a day and see how their Vedic charts line up. An AI Jyotishi answers in English or Nepali.',
