@@ -1,6 +1,6 @@
 # pqready: free post-quantum TLS checker and migration guides
 
-> https://dibbeshwor.com.np/pqready checks whether a website negotiates hybrid post-quantum key exchange (X25519MLKEM768, ML-KEM / NIST FIPS 203) and gives stack-specific fixes. Built by Dibbeshwor Acharya. Last updated 2026-12-03. Free, no signup. An open-source CLI (`npx pqready`) scans codebases and writes a CycloneDX CBOM.
+> https://dibbeshwor.com.np/pqready checks whether a website negotiates hybrid post-quantum key exchange (X25519MLKEM768, ML-KEM / NIST FIPS 203) and gives stack-specific fixes. Built by Dibbeshwor Acharya. Last updated 2026-12-03. Free, no signup. An open-source CLI (`npx pqready`) scans codebases and writes a CycloneDX CBOM. Source (MIT): https://github.com/dibbeshwor/post-quantum-security
 
 ## What to do after the December 2, 2026 ONCD/NSA/CISA joint statement
 
