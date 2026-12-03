@@ -1,0 +1,431 @@
+# pqready: free post-quantum TLS checker and migration guides
+
+> https://dibbeshwor.com.np/pqready checks whether a website negotiates hybrid post-quantum key exchange (X25519MLKEM768, ML-KEM / NIST FIPS 203) and gives stack-specific fixes. Built by Dibbeshwor Acharya. Last updated 2026-12-03. Free, no signup. An open-source CLI (`npx pqready`) scans codebases and writes a CycloneDX CBOM.
+
+## What to do after the December 2, 2026 ONCD/NSA/CISA joint statement
+
+1. Turn on hybrid post-quantum key exchange (X25519MLKEM768) wherever TLS terminates.
+2. Replace classical public-key encryption in code (RSA-OAEP, ECDH, NaCl box) with hybrid ML-KEM or KMS envelope encryption.
+3. Make signatures swappable (key IDs, JWKS, automated certificates) ahead of the 2030–2031 deadlines.
+4. Leave AES-256 alone.
+
+## Timeline
+
+- **Aug 13, 2024**: NIST publishes the first post-quantum standards. FIPS 203 (ML-KEM) for key exchange, FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA) for signatures.
+- **Jun 22, 2026**: Executive Order 14412. Sets US federal deadlines for post-quantum cryptography, and directs a FAR rule that carries them to contractors.
+- **Nov 30, 2026**: AI-assisted lattice research is published. Four papers on lattice cryptography, including a quantum algorithm for some structured-lattice problems. It is far slower than existing attacks at the key sizes ML-KEM and ML-DSA use, but it lowers long-term confidence in relying on one assumption alone.
+- **Dec 2, 2026**: ONCD, NSA and CISA joint statement. Recent AI advances "do not present an immediate and widespread threat" to cryptography in use, but industry should "expeditiously upgrade".
+- **~Dec 19, 2026**: FAR proposed rule due. Proposed rule requiring covered federal contractors to comply with FIPS standards, including post-quantum, by Dec 31, 2030.
+- **~Mar 19, 2027**: CISA CBOM guidance due. Minimum elements for a cryptographic bill of materials (CBOM).
+- **Dec 31, 2030**: Post-quantum key exchange deadline. Federal high-value and high-impact systems, and the contractor compliance date. NIST IR 8547 deprecates 112-bit RSA and ECC after 2030.
+- **Dec 31, 2031**: Post-quantum signatures deadline. Federal high-value and high-impact systems move to post-quantum digital signatures.
+- **2035**: RSA and ECC disallowed. NIST IR 8547 disallows quantum-vulnerable public-key algorithms in federal systems.
+
+## Grades
+
+- **A**: Hybrid post-quantum key exchange (X25519MLKEM768) is negotiated by default. Recorded traffic stays private even against a future quantum computer.
+- **B**: The server supports post-quantum key exchange but prefers a classical group, so some clients still get classical-only encryption.
+- **C**: TLS 1.3 without post-quantum key exchange. Traffic is exposed to "harvest now, decrypt later".
+- **D**: No TLS 1.3. Post-quantum key exchange is impossible until TLS 1.3 is enabled.
+- **F**: No TLS handshake was possible on port 443.
+
+## FAQ
+
+### What does the December 2, 2026 CISA, NSA and ONCD joint statement mean for my company?
+
+It means "start your post-quantum upgrade now", not "you have been breached". The statement says recent AI-driven advances in mathematics affect some cryptography currently in use, that they do "not present an immediate and widespread threat", and that industry should "expeditiously upgrade". For most SaaS teams the practical first step is turning on hybrid post-quantum key exchange (X25519MLKEM768) for TLS, which is often a version upgrade.
+
+### Did AI break RSA?
+
+No. As of December 3, 2026, no published result breaks RSA or elliptic-curve cryptography, and officials have said there is no immediate, widespread threat. Rumors that RSA-2048 was broken are unsubstantiated. RSA and ECC are still expected to fall to a large quantum computer, which is why NIST deprecates them after 2030.
+
+### Is ML-KEM (Kyber) broken?
+
+No. The lattice papers published on November 30, 2026 describe a quantum algorithm that beats previous methods only asymptotically, at key sizes far larger than ML-KEM-768 or ML-KEM-1024 use. At real-world sizes it is much slower than existing attacks. The sensible response is hybrid key exchange (X25519 plus ML-KEM), which stays secure if either half holds.
+
+### How do I check if my website uses post-quantum encryption?
+
+Enter your domain in the checker at the top of this page. It sends the same hybrid key share a current browser sends and reports whether your server picks X25519MLKEM768. You can also open your site in Chrome, go to DevTools → Security, and look for X25519MLKEM768 under "Connection", or run `npx pqready tls yourdomain.com`.
+
+### What is "harvest now, decrypt later"?
+
+An attacker records encrypted traffic today and stores it until a quantum computer can break the key exchange that protected it. Anything that must stay secret for years (credentials, health or financial data, trade secrets) is already at risk. Post-quantum key exchange closes the gap for new traffic only, which is why it is the first thing to fix.
+
+### What is X25519MLKEM768?
+
+It is the hybrid TLS 1.3 key exchange that combines classical X25519 with ML-KEM-768 (NIST FIPS 203). Chrome, Edge, Firefox and Safari use it by default, as do OpenSSL 3.5+, Go 1.24+ and Cloudflare. A connection that negotiates it is protected against harvest-now-decrypt-later attacks.
+
+### How do I make my website quantum-safe?
+
+Upgrade whatever terminates TLS for your site to a version that supports X25519MLKEM768: nginx built on OpenSSL 3.5+, Caddy 2.10+, Go 1.24+, Node.js 24+, an AWS load balancer with a PQ security policy, or put Cloudflare in front. Make sure TLS 1.3 is on and nothing pins classical-only groups. Then re-check until you get grade A.
+
+### Do I need to re-encrypt my database or backups?
+
+Usually not. AES-256 and SHA-256 are considered safe against quantum computers. What matters is how the data key is protected. If backups or data keys are wrapped with RSA, or encrypted to PGP or X25519 recipients, re-wrap them with a symmetric KMS key or a post-quantum recipient.
+
+### What is EO 14412 and does it apply to my SaaS?
+
+Executive Order 14412 (June 22, 2026) requires US federal agencies to move high-value and high-impact systems to post-quantum key exchange by December 31, 2030 and post-quantum signatures by December 31, 2031. It binds agencies directly. Vendors are reached through a FAR rule for covered contractors, with compliance due by December 31, 2030. If you sell to the government, or to companies that do, plan as if the 2030 date is yours.
+
+### When will RSA and elliptic-curve cryptography be deprecated?
+
+NIST IR 8547 deprecates quantum-vulnerable algorithms at the 112-bit security level (such as RSA-2048 and P-256 ECDSA/ECDH) after 2030, and disallows RSA, ECDSA, EdDSA and (EC)DH entirely after 2035.
+
+### Are JWTs signed with RS256 or ES256 quantum-safe?
+
+Not in the long run, but they are not urgent. A forged signature needs a quantum computer at the time of the attack, so short-lived tokens have no harvest-now risk. Add a key ID to every token, publish keys through JWKS, keep tokens short-lived, and plan to move to ML-DSA. HS256 with a 256-bit random secret is already quantum-resistant.
+
+### What is a CBOM (cryptographic bill of materials)?
+
+A CBOM is a machine-readable inventory of the cryptographic algorithms, keys, protocols and certificates a system uses. EO 14412 directs CISA to publish its minimum elements. CycloneDX 1.6 is the most widely supported format today, and `pqready scan . --format cbom` produces one from your codebase.
+
+### What should I tell customers who ask about our post-quantum plan?
+
+Give four specifics: that you keep a cryptographic inventory (CBOM), which endpoints already negotiate hybrid post-quantum key exchange (X25519MLKEM768, FIPS 203), how you will move signatures to ML-DSA (FIPS 204) ahead of the 2030–2031 timelines, and how you re-check on every deploy. Never claim "quantum-proof"; name the algorithms and where they apply.
+
+### Is pqready free?
+
+Yes. The web checker and the open-source CLI are free and need no signup. Checked domains are cached for 10 minutes and not stored beyond that.
+
+## Post-quantum migration checklist for small SaaS teams
+
+URL: https://dibbeshwor.com.np/pqready/guides/start
+
+Short answer: Fix key exchange first, because recorded traffic can be decrypted later. Turn on hybrid X25519MLKEM768 for every TLS endpoint, SSH server and app-level encryption. Then make signatures swappable (key IDs, JWKS, automated certificates) ahead of the 2030–2031 deadlines. AES-256 and SHA-256 data can stay as it is.
+
+**The 30-second version.** Quantum computers that can break RSA and elliptic-curve
+crypto don't exist yet. Attackers can still record your encrypted traffic today and
+decrypt it later. So the order of work is:
+
+1. **Key exchange first (urgent).** This covers TLS on every public endpoint, internal
+   service-to-service TLS, SSH, and any code that encrypts to a public key (RSA-OAEP,
+   ECDH, NaCl box). Switch these to *hybrid* post-quantum key exchange
+   (X25519MLKEM768). For most SaaS this is just a version upgrade.
+2. **Make signatures swappable (plan).** JWT signing keys, code signing, internal PKI
+   and SSH auth keys can't be attacked retroactively. Make sure you *can* swap them:
+   key IDs, JWKS, automated cert issuance. US federal systems must use PQ signatures
+   by end of 2031 (EO 14412).
+3. **Symmetric crypto is mostly fine.** AES-256 and SHA-256+ are fine. Don't re-encrypt
+   your database over quantum fears. Use AES-256 for anything new.
+
+**Why hybrid and not pure ML-KEM?** In Nov 2026, AI-assisted research published new
+*asymptotic* attacks on the structured-lattice problems behind ML-KEM and ML-DSA. They
+don't threaten the deployed parameter sizes, but they're a reason not to rely on one
+mathematical assumption. Hybrid X25519MLKEM768 stays secure as long as *either*
+X25519 *or* ML-KEM holds, and it's already the default in browsers, OpenSSL 3.5,
+Go 1.24+, Cloudflare and OpenSSH 10.
+
+**Steps, in order:**
+```
+pqready tls yourapp.com api.yourapp.com      # what users actually get today
+pqready scan .                                # what your code pins or does by hand
+pqready ssh bastion.yourapp.com               # your SSH entry points
+pqready scan . --format md --out PQ-PLAN.md   # a checklist to work through
+```
+
+## How to enable post-quantum TLS on any stack
+
+URL: https://dibbeshwor.com.np/pqready/guides/tls
+
+Short answer: Post-quantum TLS needs TLS 1.3 and a TLS library that supports X25519MLKEM768. OpenSSL 3.5+, Go 1.24+, Caddy 2.10+, Node.js 24+ and Cloudflare enable it by default, so for most teams it is an upgrade of whatever terminates TLS, followed by removing any setting that pins classical-only groups.
+
+Post-quantum TLS needs **TLS 1.3** and a TLS library that supports the
+**X25519MLKEM768** group. Recent stacks turn it on by default: OpenSSL 3.5+, Go 1.24+,
+Caddy 2.10+, Node 24+, Chrome/Edge/Firefox/Safari, Cloudflare.
+
+**Where your TLS actually terminates** is what matters. For most small SaaS:
+
+| You use | What to do |
+|---|---|
+| Cloudflare in front | Visitor connections already get PQ. Check the origin leg too (`pqready guide cloudflare`). |
+| AWS ALB/NLB | Switch to a `PQ` security policy (`pqready guide aws`). |
+| Vercel / Netlify / Fly / Render / Heroku | Run `pqready tls yourdomain`. If it isn't grade A, ask the provider and put a PQ CDN in front. |
+| Your own nginx / Caddy / HAProxy | Upgrade to a build on OpenSSL 3.5+ / Go 1.24+ (`pqready guide nginx`). |
+| App terminates TLS directly | Upgrade the runtime (`pqready guide node` / `go` / `python` / `java`). |
+
+**Don't forget the other legs:**
+- CDN → origin
+- app → database (Postgres/MySQL TLS uses the linked OpenSSL)
+- app → third-party APIs (your HTTP client's TLS library)
+- service-to-service mTLS
+
+**Downgrades:** keep classical groups enabled for old clients for now. A server that
+*prefers* the hybrid group gives every modern client PQ protection.
+
+**Middleboxes:** a hybrid key share makes the ClientHello bigger (about 1.2 KB extra).
+Some old firewalls and proxies choke on that. If enabling PQ breaks something, fix that
+box. Don't turn PQ off.
+
+## How to answer "What is your post-quantum plan?" in a security questionnaire
+
+URL: https://dibbeshwor.com.np/pqready/guides/vendors
+
+Short answer: Answer with four specifics: a cryptographic inventory (CBOM), endpoints that already negotiate X25519MLKEM768 (FIPS 203), a roadmap to ML-DSA (FIPS 204) signatures before 2030–2031, and continuous re-checks on deploy. Name algorithms; never claim "quantum-proof".
+
+After EO 14412 (June 2026), the FAR Council's proposed rule on contractor PQC
+compliance (due around Dec 2026, compliance by Dec 31, 2030), and the Dec 2, 2026 joint
+statement from ONCD/NSA/CISA, enterprise and public-sector buyers are adding PQC to
+security questionnaires. If you sell to anyone who sells to the government, expect it.
+
+A credible short answer has four parts:
+
+1. **Inventory:** "We maintain a cryptographic inventory (CBOM) of our services."
+   (`pqready scan . --format cbom --out cbom.json`)
+2. **Data in transit:** "Customer-facing endpoints negotiate hybrid post-quantum key
+   exchange (X25519MLKEM768, FIPS 203 ML-KEM) by default." Back this up with
+   `pqready tls` output.
+3. **Signatures:** "Our signing keys are rotatable via key IDs; we will adopt
+   ML-DSA (FIPS 204) as our platforms support it, ahead of the 2030–2031 timelines."
+4. **Agility & monitoring:** "We re-check endpoints on every deploy" (`pqready` in CI).
+
+Be accurate. Don't claim "quantum-proof"; claim the specific algorithms and where
+they apply.
+
+## Enable post-quantum TLS (ML-KEM) in nginx
+
+URL: https://dibbeshwor.com.np/pqready/guides/nginx
+
+Short answer: Run nginx on OpenSSL 3.5 or newer, enable TLS 1.3 with `ssl_protocols TLSv1.2 TLSv1.3;`, and either remove `ssl_ecdh_curve` or set it to `X25519MLKEM768:X25519:prime256v1`. Reload, then check your domain for grade A.
+
+1. Check what OpenSSL your nginx uses: `nginx -V 2>&1 | grep -o 'OpenSSL [0-9.]*'`.
+   You need **3.5+**. Distros: Debian 13 (trixie), Alpine 3.22+, or the
+   official nginx images built on those. Ubuntu 24.04 and Debian 12 ship OpenSSL 3.0
+   (no ML-KEM).
+2. Make sure TLS 1.3 is on and nothing pins classical groups:
+```nginx
+ssl_protocols TLSv1.2 TLSv1.3;
+# Either remove ssl_ecdh_curve entirely (OpenSSL 3.5 defaults prefer the hybrid), or:
+ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1:secp384r1;
+```
+3. Reload and verify: `pqready tls yourdomain.com` should say grade **A**.
+
+## Post-quantum TLS in Caddy
+
+URL: https://dibbeshwor.com.np/pqready/guides/caddy
+
+Short answer: Caddy 2.10 and newer, built with Go 1.24+, negotiate X25519MLKEM768 by default. Upgrade, remove any `curves` override in your tls block, and verify.
+
+Caddy 2.10+ (built with Go 1.24+) negotiates X25519MLKEM768 by default.
+
+1. `caddy version`: upgrade if older than 2.10.
+2. Remove any `curves` sub-directive in your `tls { }` blocks, or list
+   `x25519mlkem768` first.
+3. Verify: `pqready tls yourdomain.com`.
+
+## Post-quantum encryption with Cloudflare
+
+URL: https://dibbeshwor.com.np/pqready/guides/cloudflare
+
+Short answer: Visitor-to-Cloudflare connections already use hybrid post-quantum key exchange on every plan. The Cloudflare-to-origin connection is only post-quantum if your origin supports X25519MLKEM768, or if you use Cloudflare Tunnel.
+
+- Visitor ↔ Cloudflare connections already use hybrid PQ for browsers that support it,
+  on every plan. Nothing to switch on.
+- **Cloudflare ↔ origin** is separate. It's PQ only if your origin server supports
+  X25519MLKEM768. Upgrade the origin's TLS stack (nginx/Caddy/runtime guides), or use
+  Cloudflare Tunnel so the origin leg runs inside Cloudflare's PQ-protected tunnel.
+- Verify the edge with `pqready tls yourdomain.com` and the origin directly with
+  `pqready tls origin.internal.example:443` from inside your network.
+
+## Post-quantum TLS on AWS
+
+URL: https://dibbeshwor.com.np/pqready/guides/aws
+
+Short answer: On ALB and NLB, choose a TLS security policy with "PQ" in its name. Check CloudFront, API Gateway and other managed endpoints with the checker, and remember the origin leg behind them also needs a post-quantum-capable TLS stack.
+
+- **ALB / NLB:** choose a TLS security policy with `PQ` in its name. List them with
+  `aws elbv2 describe-ssl-policies --query 'SslPolicies[].Name' | grep PQ`, and update
+  Terraform/CloudFormation `ssl_policy` to match.
+- **CloudFront, API Gateway, other managed endpoints:** run `pqready tls` against each
+  hostname. Grade A means you're covered on that leg.
+- **KMS:** symmetric KMS keys (envelope encryption) are already fine. For signing, KMS
+  offers ML-DSA keys, so use them for new long-lived signing keys where your verifiers
+  can handle ML-DSA.
+- **Origin leg:** CloudFront/ALB → your instances/containers also uses TLS. Upgrade the
+  runtime there too.
+
+## Post-quantum TLS and ML-KEM in Node.js
+
+URL: https://dibbeshwor.com.np/pqready/guides/node
+
+Short answer: Use Node.js 24 or newer and confirm `node -p process.versions.openssl` prints 3.5 or higher. HTTPS servers and outgoing requests then negotiate X25519MLKEM768 automatically, unless an `ecdhCurve` option pins classical groups.
+
+- Use **Node 24 LTS or newer** and check `node -p process.versions.openssl` prints
+  **3.5+**. With that, both `https.createServer` and outgoing `fetch`/`https` calls
+  negotiate X25519MLKEM768 automatically.
+- Remove `ecdhCurve` overrides, or include the hybrid:
+```js
+tls.createServer({ ecdhCurve: 'X25519MLKEM768:X25519:P-256', minVersion: 'TLSv1.2', ... })
+```
+- Update Docker base images (`node:24-*`), `.nvmrc`, and CI `node-version`.
+- For application-level crypto (`publicEncrypt`, `createECDH`), see `pqready guide app-crypto`.
+
+## Post-quantum TLS in Go
+
+URL: https://dibbeshwor.com.np/pqready/guides/go
+
+Short answer: Go 1.24 and newer enable X25519MLKEM768 in crypto/tls by default for clients and servers. Upgrade the toolchain, rebuild, and make sure `tls.Config.CurvePreferences` is either unset or lists `tls.X25519MLKEM768` first.
+
+- **Go 1.24+** enables X25519MLKEM768 in `crypto/tls` by default (client and server),
+  and ships `crypto/mlkem` for application use.
+- Bump `go` in go.mod and your builder images (`golang:1.24+`), then rebuild and redeploy.
+  The binary carries its own TLS stack.
+- If you set `tls.Config.CurvePreferences`, put the hybrid first or remove it:
+```go
+cfg := &tls.Config{
+    MinVersion:       tls.VersionTLS12,
+    CurvePreferences: []tls.CurveID{tls.X25519MLKEM768, tls.X25519, tls.CurveP256},
+}
+```
+- Remove `GODEBUG=tlsmlkem=0` if anyone added it.
+
+## Post-quantum TLS in Python
+
+URL: https://dibbeshwor.com.np/pqready/guides/python
+
+Short answer: Python's ssl module negotiates X25519MLKEM768 when it is linked against OpenSSL 3.5 or newer. Check `ssl.OPENSSL_VERSION`, use a base image that ships OpenSSL 3.5+, and remove `set_ecdh_curve` calls that pin a single classical curve.
+
+- Python's `ssl` module uses the OpenSSL it was linked against. Check with
+  `python -c "import ssl; print(ssl.OPENSSL_VERSION)"`. With **3.5+**, the default
+  context offers hybrid PQ key exchange to servers that support it.
+- Official `python:*` images inherit the Debian base. Pick a tag built on trixie, or
+  check the version above inside your image.
+- Remove `set_ecdh_curve(...)` calls that pin a single classical curve.
+- Most Python web apps sit behind nginx/Caddy/a load balancer. Fix TLS there first.
+- For application crypto (`cryptography`, `PyNaCl`, `pycryptodome` RSA/ECDH), see
+  `pqready guide app-crypto`.
+
+## Post-quantum cryptography in Java
+
+URL: https://dibbeshwor.com.np/pqready/guides/java
+
+Short answer: JDK 24 added ML-KEM (JEP 496) and ML-DSA (JEP 497). Until your JDK negotiates hybrid TLS groups itself, terminate TLS at a post-quantum-capable proxy or load balancer in front of the JVM.
+
+- JDK 24 added ML-KEM (JEP 496) and ML-DSA (JEP 497) as JCA providers. Hybrid PQ in
+  the JDK's own TLS stack is newer, so check your JDK release notes.
+- Until your JDK negotiates a hybrid group, **terminate TLS at a PQ-capable proxy**
+  (nginx/Caddy/Envoy on OpenSSL 3.5+, or your load balancer) and keep the JVM behind it.
+- Remove `jdk.tls.namedGroups` restrictions that would block hybrid groups later.
+- Bouncy Castle offers ML-KEM/ML-DSA/SLH-DSA for application-level use on older JDKs.
+
+## Post-quantum key exchange for SSH
+
+URL: https://dibbeshwor.com.np/pqready/guides/ssh
+
+Short answer: OpenSSH 10.0+ uses `mlkem768x25519-sha256` by default, and 9.0+ supports `sntrup761x25519-sha512`. Upgrade older servers and make sure any `KexAlgorithms` line in sshd_config lists a post-quantum method first.
+
+- **OpenSSH 10.0+** uses `mlkem768x25519-sha256` by default. 9.0–9.8 default to
+  `sntrup761x25519-sha512`, which is also post-quantum hybrid. Older versions have neither.
+- Check every bastion / server: `pqready ssh host` (only reads the public key
+  exchange offer, never logs in).
+- If you pin `KexAlgorithms` in `sshd_config` (common in hardening guides), put
+  the PQ ones first:
+```
+KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com,curve25519-sha256
+```
+- Ed25519 user/host *keys* (signatures) are fine for now.
+
+## Replace RSA-OAEP and ECDH with post-quantum hybrid encryption
+
+URL: https://dibbeshwor.com.np/pqready/guides/app-crypto
+
+Short answer: Anything your code encrypts to an RSA or elliptic-curve public key today can be decrypted later. Replace RSA-OAEP key wrapping with symmetric KMS envelope encryption, and replace ECDH or NaCl box with a hybrid KEM (X25519 plus ML-KEM-768) through HPKE or a vetted library.
+
+This is the highest-risk category: data you encrypt to a classical public key **today**
+can be stored and decrypted later.
+
+Common patterns and replacements:
+
+| Today | Replace with |
+|---|---|
+| Encrypt a data key with RSA-OAEP | Envelope encryption with a **symmetric** KMS key, or a hybrid KEM (X25519 + ML-KEM-768) |
+| ECDH / X25519 to derive a shared key | Hybrid KEM: run X25519 **and** ML-KEM-768, feed both secrets into a KDF |
+| NaCl/libsodium `crypto_box` / sealed box | Same, using a hybrid KEM + AEAD (HPKE with a hybrid ML-KEM suite where your library supports it) |
+| PGP/age for backups | Post-quantum recipients (age supports hybrid ML-KEM recipients) |
+
+Library pointers: Go `crypto/mlkem` (stdlib), recent Node 24 releases
+(`crypto.generateKeyPairSync('ml-kem-768')` + `crypto.encapsulate`), OpenSSL 3.5+, Java JDK 24+ ML-KEM,
+Bouncy Castle, liboqs (C, with Python/Go/Rust bindings), RustCrypto `ml-kem`.
+
+**Use ML-KEM-768 or ML-KEM-1024, and always hybrid** for anything you design yourself.
+Don't write a custom combiner: use HPKE or a vetted library construction.
+
+## Is AES-256 quantum-safe? Data at rest and backups
+
+URL: https://dibbeshwor.com.np/pqready/guides/data-at-rest
+
+Short answer: Yes. AES-256 is considered safe against quantum computers, because Grover's algorithm at most halves its effective strength. You don't need to re-encrypt stored data. Fix how data keys are protected: RSA-wrapped keys and PGP/X25519-encrypted backups are the real exposure.
+
+- AES-256-GCM, ChaCha20-Poly1305 and SHA-256/384 are quantum-safe in practice.
+  **You don't need to re-encrypt stored data** just because of quantum computers.
+- The risk is in *how the data key is protected*. If a backup's key is wrapped with RSA
+  or encrypted to a PGP/age X25519 recipient, that's harvest-now-decrypt-later exposure.
+  Re-wrap with a symmetric KMS key or a PQ recipient.
+- Use AES-256 rather than AES-128 for new long-term data.
+- Retire DES/3DES/RC4/MD5/SHA-1 anyway. They're weak with or without quantum.
+
+## Post-quantum signatures, certificates and code signing
+
+URL: https://dibbeshwor.com.np/pqready/guides/signatures
+
+Short answer: Signatures can't be broken retroactively, so this is about readiness rather than urgency. Automate certificate issuance, keep signing code algorithm-agnostic, pilot ML-DSA on internal PKI, and move long-lived roots and update-signing keys first. US federal systems must use post-quantum signatures by December 31, 2031.
+
+Signatures can't be broken retroactively. A forged signature needs a quantum computer
+*at the time of the attack*. So this is about **readiness, not panic**:
+
+- **Public TLS certificates:** ECDSA P-256/RSA is all public CAs issue today. Make sure
+  issuance is **automated** (ACME/managed certs) so switching algorithms is a config change.
+- **Internal PKI / mTLS:** OpenSSL 3.5 can issue ML-DSA certificates. Pilot them on
+  one internal service. Keep CA tooling algorithm-agnostic.
+- **Long-lived roots (firmware, update signing, offline root CAs):** these are the ones
+  to move first. Consider SLH-DSA (hash-based, conservative assumptions) or ML-DSA-87,
+  possibly dual-signed with your current algorithm.
+- **Code signing / releases:** track your signing tool (Sigstore, GPG, platform stores)
+  for PQ support. Make verification code accept multiple algorithms.
+- **Deadline context:** EO 14412 requires US federal high-value systems to use PQ
+  signatures by **Dec 31, 2031**, and NIST IR 8547 deprecates RSA/ECC after 2030 and
+  disallows them after 2035.
+
+## Are JWTs quantum-safe?
+
+URL: https://dibbeshwor.com.np/pqready/guides/jwt
+
+Short answer: Short-lived JWTs signed with RS256, ES256 or EdDSA carry no harvest-now risk, because a forgery needs a quantum computer while the token is still valid. Make them swappable now with key IDs, JWKS and short lifetimes, and track ML-DSA for JOSE. Encrypted JWTs (JWE with RSA-OAEP or ECDH-ES) are urgent.
+
+- Short-lived JWTs signed with RS256/ES256/EdDSA carry **no** harvest-now risk.
+  An attacker would need a quantum computer while the token is still valid.
+- What to do now:
+  1. Put a `kid` header on every token and publish keys via JWKS.
+  2. Make your verifiers pick the algorithm from an allow-list keyed by `kid`,
+     **never** from the token's `alg` alone.
+  3. Keep access tokens short-lived (minutes to an hour).
+  4. Track ML-DSA for JOSE/COSE (IETF drafts) and your JWT library's support.
+- Internal service-to-service tokens: HS256/HS512 with a ≥256-bit random secret are
+  already quantum-resistant.
+- If your JWTs are **encrypted** (JWE with RSA-OAEP or ECDH-ES), that's key exchange.
+  Treat it as urgent (`pqready guide app-crypto`).
+
+## A private key is committed to your repository
+
+URL: https://dibbeshwor.com.np/pqready/guides/secrets
+
+Short answer: Treat it as compromised: revoke and rotate the key, purge it from git history, and load keys from a secret manager or KMS at runtime.
+
+A committed private key is compromised now, with no quantum computer needed.
+
+1. Revoke/rotate the key (new cert, new JWT signing key, new SSH key).
+2. Purge it from history (`git filter-repo`) and force-push. Assume it was copied anyway.
+3. Load keys from a secret manager or KMS at runtime.
+4. Add a pre-commit secret scanner.
+
+Test fixtures with throwaway keys are fine. Add `pqready-ignore` on the line, or
+exclude the path with `--exclude`.
+
+## Sources
+
+- [ONCD, NSA & CISA joint statement on recent advances in cryptographic and cybersecurity capabilities (Dec 2, 2026)](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities)
+- [Executive Order 14412, Securing the Nation Against Advanced Cryptographic Attacks (Jun 22, 2026)](https://www.govinfo.gov/content/pkg/DCPD-202600417/html/DCPD-202600417.htm)
+- [NIST FIPS 203: ML-KEM](https://csrc.nist.gov/pubs/fips/203/final)
+- [NIST FIPS 204: ML-DSA](https://csrc.nist.gov/pubs/fips/204/final)
+- [NIST FIPS 205: SLH-DSA](https://csrc.nist.gov/pubs/fips/205/final)
+- [NIST IR 8547: Transition to Post-Quantum Cryptography Standards](https://csrc.nist.gov/pubs/ir/8547/ipd)
+- [IETF draft: ECDHE-MLKEM hybrid key agreement for TLS 1.3 (X25519MLKEM768)](https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/)

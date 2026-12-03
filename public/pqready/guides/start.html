@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post-Quantum Migration Checklist for SaaS (2026)</title>
+<meta name="description" content="Where to start with post-quantum cryptography after the Dec 2026 CISA/NSA statement: fix key exchange first, make signatures swappable, leave AES-256 alone.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+<meta name="author" content="Dibbeshwor Acharya">
+<link rel="canonical" href="https://dibbeshwor.com.np/pqready/guides/start">
+<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="pqready by Dibbeshwor Acharya">
+<meta property="og:url" content="https://dibbeshwor.com.np/pqready/guides/start">
+<meta property="og:title" content="Post-Quantum Migration Checklist for SaaS (2026)">
+<meta property="og:description" content="Where to start with post-quantum cryptography after the Dec 2026 CISA/NSA statement: fix key exchange first, make signatures swappable, leave AES-256 alone.">
+<meta property="og:image" content="https://dibbeshwor.com.np/pqready/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="pqready: is your website quantum-safe? Free post-quantum TLS checker">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-12-03">
+<meta property="article:modified_time" content="2026-12-03">
+<meta property="article:author" content="https://dibbeshwor.com.np">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Post-Quantum Migration Checklist for SaaS (2026)">
+<meta name="twitter:description" content="Where to start with post-quantum cryptography after the Dec 2026 CISA/NSA statement: fix key exchange first, make signatures swappable, leave AES-256 alone.">
+<meta name="twitter:image" content="https://dibbeshwor.com.np/pqready/og.png">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="alternate" type="text/plain" title="pqready for LLMs" href="/pqready/llms-full.txt">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Geist+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="/pqready/pqready.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://dibbeshwor.com.np/#person","name":"Dibbeshwor Acharya","url":"https://dibbeshwor.com.np","jobTitle":"AI Engineering Lead","sameAs":["https://www.linkedin.com/in/dbeee/","https://github.com/dibbeshwor"]},{"@type":"WebSite","@id":"https://dibbeshwor.com.np/#website","url":"https://dibbeshwor.com.np/","name":"Dibbeshwor Acharya","publisher":{"@id":"https://dibbeshwor.com.np/#person"}},{"@type":"TechArticle","@id":"https://dibbeshwor.com.np/pqready/guides/start#article","headline":"Post-quantum migration checklist for small SaaS teams","name":"Post-Quantum Migration Checklist for SaaS (2026)","description":"Where to start with post-quantum cryptography after the Dec 2026 CISA/NSA statement: fix key exchange first, make signatures swappable, leave AES-256 alone.","abstract":"Fix key exchange first, because recorded traffic can be decrypted later. Turn on hybrid X25519MLKEM768 for every TLS endpoint, SSH server and app-level encryption. Then make signatures swappable (key IDs, JWKS, automated certificates) ahead of the 2030–2031 deadlines. AES-256 and SHA-256 data can stay as it is.","url":"https://dibbeshwor.com.np/pqready/guides/start","mainEntityOfPage":"https://dibbeshwor.com.np/pqready/guides/start","image":"https://dibbeshwor.com.np/pqready/og.png","datePublished":"2026-12-03","dateModified":"2026-12-03","author":{"@id":"https://dibbeshwor.com.np/#person"},"publisher":{"@id":"https://dibbeshwor.com.np/#person"},"isPartOf":{"@id":"https://dibbeshwor.com.np/#website"},"proficiencyLevel":"Intermediate","inLanguage":"en","about":{"@type":"Thing","name":"Post-quantum cryptography"}},{"@type":"BreadcrumbList","@id":"https://dibbeshwor.com.np/pqready/guides/start#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Dibbeshwor Acharya","item":"https://dibbeshwor.com.np/"},{"@type":"ListItem","position":2,"name":"pqready","item":"https://dibbeshwor.com.np/pqready"},{"@type":"ListItem","position":3,"name":"Guides","item":"https://dibbeshwor.com.np/pqready/guides"},{"@type":"ListItem","position":4,"name":"Post-quantum migration checklist for small SaaS teams","item":"https://dibbeshwor.com.np/pqready/guides/start"}]},{"@type":"FAQPage","@id":"https://dibbeshwor.com.np/pqready/guides/start#faq","mainEntity":[{"@type":"Question","name":"What should I migrate to post-quantum first?","acceptedAnswer":{"@type":"Answer","text":"Key exchange: TLS on public and internal endpoints, SSH, and any code that encrypts to a public key (RSA-OAEP, ECDH, NaCl box). These are exposed to harvest-now-decrypt-later today. Signatures can follow."}}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="/pqready"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="0.5" y="0.5" width="17" height="17" fill="none" stroke="currentColor"/><path d="M0.5 17.5 17.5 0.5V17.5Z" fill="currentColor"/></svg>pqready</a>
+  <nav aria-label="pqready">
+    <a href="/pqready#check">Check</a>
+    <a href="/pqready/guides">Guides</a>
+    <a class="hide-sm" href="/pqready#cli">CLI</a>
+    <a class="hide-sm" href="/pqready#faq">FAQ</a>
+  </nav>
+</div></header>
+<main id="main" class="article"><div class="wrap"><div class="article-grid">
+  <nav class="article-side" aria-label="All guides"><p>Start here</p><a class="here" href="/pqready/guides/start" aria-current="page">Where to start</a><a href="/pqready/guides/tls">TLS</a><a href="/pqready/guides/vendors">Answering customers</a><p>Web servers &amp; platforms</p><a href="/pqready/guides/nginx">nginx</a><a href="/pqready/guides/caddy">Caddy</a><a href="/pqready/guides/cloudflare">Cloudflare</a><a href="/pqready/guides/aws">AWS</a><p>Languages &amp; runtimes</p><a href="/pqready/guides/node">Node.js</a><a href="/pqready/guides/go">Go</a><a href="/pqready/guides/python">Python</a><a href="/pqready/guides/java">Java / JVM</a><p>Beyond TLS</p><a href="/pqready/guides/ssh">SSH</a><a href="/pqready/guides/app-crypto">Application-level encryption</a><a href="/pqready/guides/data-at-rest">Data at rest, backups, symmetric crypto</a><a href="/pqready/guides/signatures">Signatures, certificates, code signing</a><a href="/pqready/guides/jwt">JWT / sessions / API tokens</a><a href="/pqready/guides/secrets">Private keys in the repo</a></nav>
+  <article class="article-main">
+    <p class="crumbs"><a href="/">Dibbeshwor</a> / <a href="/pqready">pqready</a> / <a href="/pqready/guides">Guides</a></p>
+    <h1>Post-quantum migration checklist for small SaaS teams</h1>
+    <p class="byline">By <a href="/" rel="author">Dibbeshwor Acharya</a> · Updated <time datetime="2026-12-03">December 3, 2026</time></p>
+    <div class="answer"><p class="answer-label">Short answer</p><p>Fix key exchange first, because recorded traffic can be decrypted later. Turn on hybrid X25519MLKEM768 for every TLS endpoint, SSH server and app-level encryption. Then make signatures swappable (key IDs, JWKS, automated certificates) ahead of the 2030–2031 deadlines. AES-256 and SHA-256 data can stay as it is.</p></div>
+    <div class="body"><p><strong>The 30-second version.</strong> Quantum computers that can break RSA and elliptic-curve crypto don&#39;t exist yet. Attackers can still record your encrypted traffic today and decrypt it later. So the order of work is:</p>
+<ol><li><strong>Key exchange first (urgent).</strong> This covers TLS on every public endpoint, internal service-to-service TLS, SSH, and any code that encrypts to a public key (RSA-OAEP, ECDH, NaCl box). Switch these to *hybrid* post-quantum key exchange (X25519MLKEM768). For most SaaS this is just a version upgrade.</li><li><strong>Make signatures swappable (plan).</strong> JWT signing keys, code signing, internal PKI and SSH auth keys can&#39;t be attacked retroactively. Make sure you *can* swap them: key IDs, JWKS, automated cert issuance. US federal systems must use PQ signatures by end of 2031 (EO 14412).</li><li><strong>Symmetric crypto is mostly fine.</strong> AES-256 and SHA-256+ are fine. Don&#39;t re-encrypt your database over quantum fears. Use AES-256 for anything new.</li></ol>
+<p><strong>Why hybrid and not pure ML-KEM?</strong> In Nov 2026, AI-assisted research published new *asymptotic* attacks on the structured-lattice problems behind ML-KEM and ML-DSA. They don&#39;t threaten the deployed parameter sizes, but they&#39;re a reason not to rely on one mathematical assumption. Hybrid X25519MLKEM768 stays secure as long as *either* X25519 *or* ML-KEM holds, and it&#39;s already the default in browsers, OpenSSL 3.5, Go 1.24+, Cloudflare and OpenSSH 10.</p>
+<p><strong>Steps, in order:</strong></p>
+<pre><code>pqready tls yourapp.com api.yourapp.com      # what users actually get today
+pqready scan .                                # what your code pins or does by hand
+pqready ssh bastion.yourapp.com               # your SSH entry points
+pqready scan . --format md --out PQ-PLAN.md   # a checklist to work through</code></pre></div>
+    <div class="faq"><div class="qa"><h3>What should I migrate to post-quantum first?</h3><p>Key exchange: TLS on public and internal endpoints, SSH, and any code that encrypts to a public key (RSA-OAEP, ECDH, NaCl box). These are exposed to harvest-now-decrypt-later today. Signatures can follow.</p></div></div>
+    <div class="cta"><p><b>Check your site in seconds.</b> See whether it negotiates X25519MLKEM768, with the fix for your stack.</p><a class="btn solid" href="/pqready#check">Run the free check</a></div>
+    <h2>Related guides</h2>
+    <div class="cells"><a class="cell" href="/pqready/guides/tls"><b>How to enable post-quantum TLS on any stack</b><span>Turn on hybrid ML-KEM key exchange (X25519MLKEM768) for TLS 1.3: what each CDN, load balancer, web server and runtime needs, and how to verify it.</span></a><a class="cell" href="/pqready/guides/vendors"><b>How to answer &quot;What is your post-quantum plan?&quot; in a security questionnaire</b><span>Security questionnaires now ask about post-quantum cryptography after EO 14412.</span></a></div>
+    <h2>Sources</h2>
+    <ol class="sources"><li><a href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities" rel="noopener">ONCD, NSA &amp; CISA joint statement on recent advances in cryptographic and cybersecurity capabilities (Dec 2, 2026)</a></li><li><a href="https://www.govinfo.gov/content/pkg/DCPD-202600417/html/DCPD-202600417.htm" rel="noopener">Executive Order 14412, Securing the Nation Against Advanced Cryptographic Attacks (Jun 22, 2026)</a></li><li><a href="https://csrc.nist.gov/pubs/fips/203/final" rel="noopener">NIST FIPS 203: ML-KEM</a></li><li><a href="https://csrc.nist.gov/pubs/fips/204/final" rel="noopener">NIST FIPS 204: ML-DSA</a></li><li><a href="https://csrc.nist.gov/pubs/fips/205/final" rel="noopener">NIST FIPS 205: SLH-DSA</a></li><li><a href="https://csrc.nist.gov/pubs/ir/8547/ipd" rel="noopener">NIST IR 8547: Transition to Post-Quantum Cryptography Standards</a></li><li><a href="https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/" rel="noopener">IETF draft: ECDHE-MLKEM hybrid key agreement for TLS 1.3 (X25519MLKEM768)</a></li></ol>
+  </article>
+</div></div></main>
+<footer><div class="wrap">
+  <div><a class="brand" href="/pqready"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="0.5" y="0.5" width="17" height="17" fill="none" stroke="currentColor"/><path d="M0.5 17.5 17.5 0.5V17.5Z" fill="currentColor"/></svg>pqready</a></div>
+  <div>
+    <p>Free and open source. Built by <a href="/" rel="author">Dibbeshwor Acharya</a>, an AI engineer in Kathmandu.</p>
+    <p class="meta">Updated <time datetime="2026-12-03">December 3, 2026</time> · Not legal advice; verify against the primary sources on each page · <a href="/pqready/llms-full.txt">llms-full.txt</a> · <a href="/pqready/sitemap.xml">sitemap</a></p>
+    <ul class="links"><li><a href="/pqready/guides/start">Where to start</a></li><li><a href="/pqready/guides/tls">TLS</a></li><li><a href="/pqready/guides/vendors">Answering customers</a></li><li><a href="/pqready/guides/nginx">nginx</a></li><li><a href="/pqready/guides/caddy">Caddy</a></li><li><a href="/pqready/guides/cloudflare">Cloudflare</a></li><li><a href="/pqready/guides/aws">AWS</a></li><li><a href="/pqready/guides/node">Node.js</a></li><li><a href="/pqready/guides/go">Go</a></li><li><a href="/pqready/guides/python">Python</a></li><li><a href="/pqready/guides/java">Java / JVM</a></li><li><a href="/pqready/guides/ssh">SSH</a></li><li><a href="/pqready/guides/app-crypto">Application-level encryption</a></li><li><a href="/pqready/guides/data-at-rest">Data at rest, backups, symmetric crypto</a></li><li><a href="/pqready/guides/signatures">Signatures, certificates, code signing</a></li><li><a href="/pqready/guides/jwt">JWT / sessions / API tokens</a></li><li><a href="/pqready/guides/secrets">Private keys in the repo</a></li></ul>
+  </div>
+</div></footer>
+<p id="pq-status" class="sr" role="status"></p>
+<script src="/pqready/pqready.js" defer></script>
+</body>
+</html>

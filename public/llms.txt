@@ -1,0 +1,14 @@
+# Dibbeshwor Acharya
+
+> AI engineer in Kathmandu, Nepal. AI Engineering Lead at M&S AI Labs. Builds speech, agent and media systems that run in production, and pqready, a free post-quantum cryptography checker.
+
+## pqready: is your website quantum-safe?
+
+- [Post-quantum TLS checker](https://dibbeshwor.com.np/pqready): free check for hybrid ML-KEM key exchange (X25519MLKEM768) on any website, with a grade (A–F) and the fix for your stack. Updated for the December 2, 2026 ONCD/NSA/CISA joint statement and Executive Order 14412.
+- [Post-quantum migration guides](https://dibbeshwor.com.np/pqready/guides): nginx, Caddy, Cloudflare, AWS, Node.js, Go, Python, Java, SSH, JWT, signatures, data at rest, security questionnaires.
+- [Full text for LLMs](https://dibbeshwor.com.np/pqready/llms-full.txt): every answer, deadline and guide in one Markdown file.
+
+## About
+
+- [Homepage](https://dibbeshwor.com.np/): selected work, experience and contact.
+- Contact: hi@dibbeshwor.com.np

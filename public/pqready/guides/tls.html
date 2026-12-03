@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Enable Post-Quantum TLS (X25519MLKEM768)</title>
+<meta name="description" content="Turn on hybrid ML-KEM key exchange (X25519MLKEM768) for TLS 1.3: what each CDN, load balancer, web server and runtime needs, and how to verify it.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+<meta name="author" content="Dibbeshwor Acharya">
+<link rel="canonical" href="https://dibbeshwor.com.np/pqready/guides/tls">
+<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="pqready by Dibbeshwor Acharya">
+<meta property="og:url" content="https://dibbeshwor.com.np/pqready/guides/tls">
+<meta property="og:title" content="How to Enable Post-Quantum TLS (X25519MLKEM768)">
+<meta property="og:description" content="Turn on hybrid ML-KEM key exchange (X25519MLKEM768) for TLS 1.3: what each CDN, load balancer, web server and runtime needs, and how to verify it.">
+<meta property="og:image" content="https://dibbeshwor.com.np/pqready/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="pqready: is your website quantum-safe? Free post-quantum TLS checker">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-12-03">
+<meta property="article:modified_time" content="2026-12-03">
+<meta property="article:author" content="https://dibbeshwor.com.np">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How to Enable Post-Quantum TLS (X25519MLKEM768)">
+<meta name="twitter:description" content="Turn on hybrid ML-KEM key exchange (X25519MLKEM768) for TLS 1.3: what each CDN, load balancer, web server and runtime needs, and how to verify it.">
+<meta name="twitter:image" content="https://dibbeshwor.com.np/pqready/og.png">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="alternate" type="text/plain" title="pqready for LLMs" href="/pqready/llms-full.txt">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Geist+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="/pqready/pqready.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://dibbeshwor.com.np/#person","name":"Dibbeshwor Acharya","url":"https://dibbeshwor.com.np","jobTitle":"AI Engineering Lead","sameAs":["https://www.linkedin.com/in/dbeee/","https://github.com/dibbeshwor"]},{"@type":"WebSite","@id":"https://dibbeshwor.com.np/#website","url":"https://dibbeshwor.com.np/","name":"Dibbeshwor Acharya","publisher":{"@id":"https://dibbeshwor.com.np/#person"}},{"@type":"TechArticle","@id":"https://dibbeshwor.com.np/pqready/guides/tls#article","headline":"How to enable post-quantum TLS on any stack","name":"How to Enable Post-Quantum TLS (X25519MLKEM768)","description":"Turn on hybrid ML-KEM key exchange (X25519MLKEM768) for TLS 1.3: what each CDN, load balancer, web server and runtime needs, and how to verify it.","abstract":"Post-quantum TLS needs TLS 1.3 and a TLS library that supports X25519MLKEM768. OpenSSL 3.5+, Go 1.24+, Caddy 2.10+, Node.js 24+ and Cloudflare enable it by default, so for most teams it is an upgrade of whatever terminates TLS, followed by removing any setting that pins classical-only groups.","url":"https://dibbeshwor.com.np/pqready/guides/tls","mainEntityOfPage":"https://dibbeshwor.com.np/pqready/guides/tls","image":"https://dibbeshwor.com.np/pqready/og.png","datePublished":"2026-12-03","dateModified":"2026-12-03","author":{"@id":"https://dibbeshwor.com.np/#person"},"publisher":{"@id":"https://dibbeshwor.com.np/#person"},"isPartOf":{"@id":"https://dibbeshwor.com.np/#website"},"proficiencyLevel":"Intermediate","inLanguage":"en","about":{"@type":"Thing","name":"Post-quantum cryptography"}},{"@type":"BreadcrumbList","@id":"https://dibbeshwor.com.np/pqready/guides/tls#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Dibbeshwor Acharya","item":"https://dibbeshwor.com.np/"},{"@type":"ListItem","position":2,"name":"pqready","item":"https://dibbeshwor.com.np/pqready"},{"@type":"ListItem","position":3,"name":"Guides","item":"https://dibbeshwor.com.np/pqready/guides"},{"@type":"ListItem","position":4,"name":"How to enable post-quantum TLS on any stack","item":"https://dibbeshwor.com.np/pqready/guides/tls"}]},{"@type":"FAQPage","@id":"https://dibbeshwor.com.np/pqready/guides/tls#faq","mainEntity":[{"@type":"Question","name":"Does post-quantum TLS break old clients?","acceptedAnswer":{"@type":"Answer","text":"No. Hybrid key exchange is negotiated: clients that do not offer X25519MLKEM768 fall back to classical groups. Keep classical groups enabled; just prefer the hybrid one."}}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="/pqready"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="0.5" y="0.5" width="17" height="17" fill="none" stroke="currentColor"/><path d="M0.5 17.5 17.5 0.5V17.5Z" fill="currentColor"/></svg>pqready</a>
+  <nav aria-label="pqready">
+    <a href="/pqready#check">Check</a>
+    <a href="/pqready/guides">Guides</a>
+    <a class="hide-sm" href="/pqready#cli">CLI</a>
+    <a class="hide-sm" href="/pqready#faq">FAQ</a>
+  </nav>
+</div></header>
+<main id="main" class="article"><div class="wrap"><div class="article-grid">
+  <nav class="article-side" aria-label="All guides"><p>Start here</p><a href="/pqready/guides/start">Where to start</a><a class="here" href="/pqready/guides/tls" aria-current="page">TLS</a><a href="/pqready/guides/vendors">Answering customers</a><p>Web servers &amp; platforms</p><a href="/pqready/guides/nginx">nginx</a><a href="/pqready/guides/caddy">Caddy</a><a href="/pqready/guides/cloudflare">Cloudflare</a><a href="/pqready/guides/aws">AWS</a><p>Languages &amp; runtimes</p><a href="/pqready/guides/node">Node.js</a><a href="/pqready/guides/go">Go</a><a href="/pqready/guides/python">Python</a><a href="/pqready/guides/java">Java / JVM</a><p>Beyond TLS</p><a href="/pqready/guides/ssh">SSH</a><a href="/pqready/guides/app-crypto">Application-level encryption</a><a href="/pqready/guides/data-at-rest">Data at rest, backups, symmetric crypto</a><a href="/pqready/guides/signatures">Signatures, certificates, code signing</a><a href="/pqready/guides/jwt">JWT / sessions / API tokens</a><a href="/pqready/guides/secrets">Private keys in the repo</a></nav>
+  <article class="article-main">
+    <p class="crumbs"><a href="/">Dibbeshwor</a> / <a href="/pqready">pqready</a> / <a href="/pqready/guides">Guides</a></p>
+    <h1>How to enable post-quantum TLS on any stack</h1>
+    <p class="byline">By <a href="/" rel="author">Dibbeshwor Acharya</a> · Updated <time datetime="2026-12-03">December 3, 2026</time></p>
+    <div class="answer"><p class="answer-label">Short answer</p><p>Post-quantum TLS needs TLS 1.3 and a TLS library that supports X25519MLKEM768. OpenSSL 3.5+, Go 1.24+, Caddy 2.10+, Node.js 24+ and Cloudflare enable it by default, so for most teams it is an upgrade of whatever terminates TLS, followed by removing any setting that pins classical-only groups.</p></div>
+    <div class="body"><p>Post-quantum TLS needs <strong>TLS 1.3</strong> and a TLS library that supports the <strong>X25519MLKEM768</strong> group. Recent stacks turn it on by default: OpenSSL 3.5+, Go 1.24+, Caddy 2.10+, Node 24+, Chrome/Edge/Firefox/Safari, Cloudflare.</p>
+<p><strong>Where your TLS actually terminates</strong> is what matters. For most small SaaS:</p>
+<div class="table"><table><thead><tr><th>You use</th><th>What to do</th></tr></thead><tbody><tr><td>Cloudflare in front</td><td>Visitor connections already get PQ. Check the origin leg too (<a href="/pqready/guides/cloudflare"><code>pqready guide cloudflare</code></a>).</td></tr><tr><td>AWS ALB/NLB</td><td>Switch to a <code>PQ</code> security policy (<a href="/pqready/guides/aws"><code>pqready guide aws</code></a>).</td></tr><tr><td>Vercel / Netlify / Fly / Render / Heroku</td><td>Run <code>pqready tls yourdomain</code>. If it isn&#39;t grade A, ask the provider and put a PQ CDN in front.</td></tr><tr><td>Your own nginx / Caddy / HAProxy</td><td>Upgrade to a build on OpenSSL 3.5+ / Go 1.24+ (<a href="/pqready/guides/nginx"><code>pqready guide nginx</code></a>).</td></tr><tr><td>App terminates TLS directly</td><td>Upgrade the runtime (<a href="/pqready/guides/node"><code>pqready guide node</code></a> / <code>go</code> / <code>python</code> / <code>java</code>).</td></tr></tbody></table></div>
+<p><strong>Don&#39;t forget the other legs:</strong></p>
+<ul><li>CDN → origin</li><li>app → database (Postgres/MySQL TLS uses the linked OpenSSL)</li><li>app → third-party APIs (your HTTP client&#39;s TLS library)</li><li>service-to-service mTLS</li></ul>
+<p><strong>Downgrades:</strong> keep classical groups enabled for old clients for now. A server that *prefers* the hybrid group gives every modern client PQ protection.</p>
+<p><strong>Middleboxes:</strong> a hybrid key share makes the ClientHello bigger (about 1.2 KB extra). Some old firewalls and proxies choke on that. If enabling PQ breaks something, fix that box. Don&#39;t turn PQ off.</p></div>
+    <div class="faq"><div class="qa"><h3>Does post-quantum TLS break old clients?</h3><p>No. Hybrid key exchange is negotiated: clients that do not offer X25519MLKEM768 fall back to classical groups. Keep classical groups enabled; just prefer the hybrid one.</p></div></div>
+    <div class="cta"><p><b>Check your site in seconds.</b> See whether it negotiates X25519MLKEM768, with the fix for your stack.</p><a class="btn solid" href="/pqready#check">Run the free check</a></div>
+    <h2>Related guides</h2>
+    <div class="cells"><a class="cell" href="/pqready/guides/start"><b>Post-quantum migration checklist for small SaaS teams</b><span>Where to start with post-quantum cryptography after the Dec 2026 CISA/NSA statement: fix key exchange first, make signatures swappable, leave AES-256 alone.</span></a><a class="cell" href="/pqready/guides/vendors"><b>How to answer &quot;What is your post-quantum plan?&quot; in a security questionnaire</b><span>Security questionnaires now ask about post-quantum cryptography after EO 14412.</span></a></div>
+    <h2>Sources</h2>
+    <ol class="sources"><li><a href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities" rel="noopener">ONCD, NSA &amp; CISA joint statement on recent advances in cryptographic and cybersecurity capabilities (Dec 2, 2026)</a></li><li><a href="https://www.govinfo.gov/content/pkg/DCPD-202600417/html/DCPD-202600417.htm" rel="noopener">Executive Order 14412, Securing the Nation Against Advanced Cryptographic Attacks (Jun 22, 2026)</a></li><li><a href="https://csrc.nist.gov/pubs/fips/203/final" rel="noopener">NIST FIPS 203: ML-KEM</a></li><li><a href="https://csrc.nist.gov/pubs/fips/204/final" rel="noopener">NIST FIPS 204: ML-DSA</a></li><li><a href="https://csrc.nist.gov/pubs/fips/205/final" rel="noopener">NIST FIPS 205: SLH-DSA</a></li><li><a href="https://csrc.nist.gov/pubs/ir/8547/ipd" rel="noopener">NIST IR 8547: Transition to Post-Quantum Cryptography Standards</a></li><li><a href="https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/" rel="noopener">IETF draft: ECDHE-MLKEM hybrid key agreement for TLS 1.3 (X25519MLKEM768)</a></li></ol>
+  </article>
+</div></div></main>
+<footer><div class="wrap">
+  <div><a class="brand" href="/pqready"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="0.5" y="0.5" width="17" height="17" fill="none" stroke="currentColor"/><path d="M0.5 17.5 17.5 0.5V17.5Z" fill="currentColor"/></svg>pqready</a></div>
+  <div>
+    <p>Free and open source. Built by <a href="/" rel="author">Dibbeshwor Acharya</a>, an AI engineer in Kathmandu.</p>
+    <p class="meta">Updated <time datetime="2026-12-03">December 3, 2026</time> · Not legal advice; verify against the primary sources on each page · <a href="/pqready/llms-full.txt">llms-full.txt</a> · <a href="/pqready/sitemap.xml">sitemap</a></p>
+    <ul class="links"><li><a href="/pqready/guides/start">Where to start</a></li><li><a href="/pqready/guides/tls">TLS</a></li><li><a href="/pqready/guides/vendors">Answering customers</a></li><li><a href="/pqready/guides/nginx">nginx</a></li><li><a href="/pqready/guides/caddy">Caddy</a></li><li><a href="/pqready/guides/cloudflare">Cloudflare</a></li><li><a href="/pqready/guides/aws">AWS</a></li><li><a href="/pqready/guides/node">Node.js</a></li><li><a href="/pqready/guides/go">Go</a></li><li><a href="/pqready/guides/python">Python</a></li><li><a href="/pqready/guides/java">Java / JVM</a></li><li><a href="/pqready/guides/ssh">SSH</a></li><li><a href="/pqready/guides/app-crypto">Application-level encryption</a></li><li><a href="/pqready/guides/data-at-rest">Data at rest, backups, symmetric crypto</a></li><li><a href="/pqready/guides/signatures">Signatures, certificates, code signing</a></li><li><a href="/pqready/guides/jwt">JWT / sessions / API tokens</a></li><li><a href="/pqready/guides/secrets">Private keys in the repo</a></li></ul>
+  </div>
+</div></footer>
+<p id="pq-status" class="sr" role="status"></p>
+<script src="/pqready/pqready.js" defer></script>
+</body>
+</html>
